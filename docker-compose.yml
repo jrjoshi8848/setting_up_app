@@ -1,0 +1,39 @@
+services:
+  app:
+    build: .
+    container_name: laravel-app
+    volumes:
+      - ./:/var/www
+    networks:
+      - counter-net
+
+  web:
+    image: nginx:alpine
+    container_name: laravel-web
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/var/www
+      - ./laravel.conf:/etc/nginx/conf.d/default.conf
+    networks:
+      - counter-net
+
+  db:
+    image: mysql:8.0
+    container_name: laravel-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: counter_db
+      MYSQL_ROOT_PASSWORD: Passwor@123
+    volumes:
+      - dbdata:/var/lib/mysql   
+    networks:
+      - counter-net
+
+networks:
+  counter-net:
+    driver: bridge
+
+volumes:
+  dbdata:
+    driver: local
